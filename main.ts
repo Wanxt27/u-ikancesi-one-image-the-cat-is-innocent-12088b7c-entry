@@ -254,6 +254,16 @@ for (const side of [-1, 1]) {
   }
 }
 
+// Halo — innocence, certified — with a few sparkles of pure virtue.
+shape(arcStroke(CX, 122, 142, 40, 0, Math.PI * 2, 13), [CX - 162, 66, CX + 162, 178], GOLD_DARK);
+shape(arcStroke(CX, 122, 142, 40, 0, Math.PI * 2, 9), [CX - 162, 66, CX + 162, 178], GOLD);
+for (const [sx, sy, sr] of [[CX - 196, 96, 20], [CX + 204, 132, 16], [CX - 168, 176, 13]] as const) {
+  const star = union(
+    polygon([[sx, sy - sr], [sx + sr * 0.28, sy - sr * 0.28], [sx + sr, sy], [sx + sr * 0.28, sy + sr * 0.28], [sx, sy + sr], [sx - sr * 0.28, sy + sr * 0.28], [sx - sr, sy], [sx - sr * 0.28, sy - sr * 0.28]]),
+  );
+  shape(star, [sx - sr, sy - sr, sx + sr, sy + sr], GOLD, 0.95, GOLD_DARK, 2);
+}
+
 // Ears.
 for (const side of [-1, 1]) {
   const ear: [number, number][] = [
@@ -309,7 +319,7 @@ for (const side of [-1, 1]) {
   for (const [dy, tilt] of [[-16, -26], [4, 0], [24, 26]] as const) {
     shape(
       capsule(CX + side * 124, 466 + dy, CX + side * 244, 466 + dy + tilt, 4.5),
-      [CX + side * 238 - 150, 470 + dy + tilt - 8, CX + side * 238 + 150, 470 + dy + tilt + 8],
+      [CX - 260, 420, CX + 260, 530],
       INK,
       0.8,
     );
@@ -317,28 +327,31 @@ for (const side of [-1, 1]) {
 }
 
 
-// Tail wrapped around the front of the paws, cream tip, stripes.
+// Tail curled out on the right with a cream tip, drawn as one shape.
+const tailSegs: ((x: number, y: number) => number)[] = [];
 const tailPts: [number, number][] = [];
-for (let i = 0; i <= 28; i++) {
-  const a = Math.PI * (1.02 - (i / 28) * 1.04);
-  tailPts.push([CX + 258 * Math.cos(a), 946 - 30 * Math.sin(a)]);
+for (let i = 0; i <= 20; i++) {
+  const a = Math.PI * (0.62 - (i / 20) * 0.78);
+  tailPts.push([CX + 196 + 118 * Math.cos(a), 884 + 62 * Math.sin(a)]);
 }
 for (let i = 0; i < tailPts.length - 1; i++) {
+  tailSegs.push(capsule(tailPts[i][0], tailPts[i][1], tailPts[i + 1][0], tailPts[i + 1][1], 30));
+}
+shape(union(...tailSegs), [CX + 140, 790, CX + 350, 980], ORANGE, 1, INK, 5);
+for (const i of [4, 8, 12]) {
   const [ax, ay] = tailPts[i];
   const [bx, by] = tailPts[i + 1];
-  const col = i > 24 ? CREAM : i % 7 === 3 ? ORANGE_DARK : ORANGE;
-  shape(capsule(ax, ay, bx, by, 30), [Math.min(ax, bx) - 34, Math.min(ay, by) - 34, Math.max(ax, bx) + 34, Math.max(ay, by) + 34], col, 1, INK, 4);
+  shape(capsule(ax, ay, bx, by, 29), [Math.min(ax, bx) - 32, Math.min(ay, by) - 32, Math.max(ax, bx) + 32, Math.max(ay, by) + 32], ORANGE_DARK);
 }
+const [tipX, tipY] = tailPts[tailPts.length - 1];
+shape(circle(tipX, tipY, 29), [tipX - 32, tipY - 32, tipX + 32, tipY + 32], CREAM, 1, INK, 4);
 
 // THE trail, in the foreground where nobody can miss it: white pawprints
 // march from the puddle, across the rug, and stop at the pristine paws.
-pawprint(408, 952, 1.35, 1.05);
-pawprint(486, 918, 1.15, 1.05);
-pawprint(548, 962, 1.45, 1.1);
+pawprint(412, 918, 0.85, 1.05);
+pawprint(488, 956, 0.95, 1.05);
+pawprint(558, 918, 0.8, 1.1);
 
-// Halo, tilted just slightly — innocence, certified.
-shape(arcStroke(CX, 126, 128, 36, 0, Math.PI * 2, 16), [CX - 150, 72, CX + 150, 180], GOLD_DARK);
-shape(arcStroke(CX, 126, 128, 36, 0, Math.PI * 2, 11), [CX - 150, 72, CX + 150, 180], GOLD);
 
 // ---- PNG encoder ---------------------------------------------------------
 const crcTable = new Int32Array(256);
