@@ -197,6 +197,8 @@ for (const [dx, dy, dr] of [
 shape(capsule(118, 742, 262, 800, 66), [52, 676, 328, 866], GLASS, 1, INK, 5);
 // Milk still inside the jug (lower half of the glass).
 shape(capsule(128, 766, 256, 818, 44), [84, 722, 300, 862], MILK, 0.95);
+// Red label band, so the bottle reads as milk at a glance.
+shape(capsule(196, 752, 236, 838, 17), [176, 732, 256, 858], hex("#d64550"), 0.92);
 // Glass shine.
 shape(capsule(140, 716, 220, 748, 13), [127, 703, 233, 761], MILK, 0.75);
 // Neck and mouth.
@@ -300,6 +302,9 @@ for (const side of [-1, 1]) {
   shape(arcStroke(ex, 386, 44, 34, Math.PI * 1.08, Math.PI * 1.92, 9), [ex - 56, 340, ex + 56, 400], INK);
   shape(arcStroke(ex, 322, 40, 26, Math.PI * 1.15, Math.PI * 1.85, 7), [ex - 50, 286, ex + 50, 336], ORANGE_DARK);
 }
+for (const side of [-1, 1]) {
+  shape(ellipse(CX + side * 128, 452, 34, 20), [CX + side * 128 - 36, 430, CX + side * 128 + 36, 474], PINK, 0.45);
+}
 // Nose and a tiny smug smile.
 shape(polygon([[CX - 28, 438], [CX + 28, 438], [CX, 472]]), [CX - 28, 438, CX + 28, 472], hex("#e56b8c"), 1, INK, 4);
 shape(arcStroke(CX - 26, 478, 28, 20, Math.PI * 0.15, Math.PI * 0.85, 6), [CX - 60, 472, CX + 8, 506], INK);
@@ -348,7 +353,7 @@ shape(circle(tipX, tipY, 29), [tipX - 32, tipY - 32, tipX + 32, tipY + 32], CREA
 
 // THE trail, in the foreground where nobody can miss it: white pawprints
 // march from the puddle, across the rug, and stop at the pristine paws.
-pawprint(412, 918, 0.85, 1.05);
+pawprint(398, 942, 0.85, 1.05);
 pawprint(488, 956, 0.95, 1.05);
 pawprint(558, 918, 0.8, 1.1);
 
