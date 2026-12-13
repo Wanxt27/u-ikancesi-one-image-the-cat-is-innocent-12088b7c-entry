@@ -90,9 +90,9 @@ const ellipse = (cx: number, cy: number, rx: number, ry: number, rot = 0) => {
     const dy = y - cy;
     const lx = dx * cs + dy * sn;
     const ly = -dx * sn + dy * cs;
-    const k = Math.hypot(lx / rx, ly / ry);
-    if (k === 0) return -Math.min(rx, ry);
-    return (k - 1) * Math.min(rx, ry) * (1 / Math.max(k, 0.6)) * k;
+    const k0 = Math.hypot(lx / rx, ly / ry);
+    const k1 = Math.hypot(lx / (rx * rx), ly / (ry * ry));
+    return k1 === 0 ? -Math.min(rx, ry) : (k0 * (k0 - 1)) / k1;
   };
 };
 
@@ -224,25 +224,9 @@ function pawprint(cx: number, cy: number, rot: number, s: number) {
     shape(ellipse(qx, qy, 8.5 * s, 11 * s, rot), [qx - 13 * s, qy - 15 * s, qx + 13 * s, qy + 15 * s], MILK, 1, MILK_EDGE, 2);
   }
 }
-pawprint(452, 908, 1.25, 1.0);
-pawprint(528, 866, 1.05, 1.0);
-pawprint(586, 918, 1.35, 1.05);
 
 // ---- the suspect ---------------------------------------------------------
 const CX = 672; // cat centre x
-
-// Tail curled around the front, cream tip.
-const tailPts: [number, number][] = [];
-for (let i = 0; i <= 24; i++) {
-  const a = Math.PI * (0.95 - (i / 24) * 0.95);
-  tailPts.push([CX + 252 * Math.cos(a), 918 - 66 * Math.sin(a) * 0.4 + 26 * Math.sin(a)]);
-}
-for (let i = 0; i < tailPts.length - 1; i++) {
-  const [ax, ay] = tailPts[i];
-  const [bx, by] = tailPts[i + 1];
-  const col = i > 19 ? CREAM : ORANGE;
-  shape(capsule(ax, ay, bx, by, 34), [Math.min(ax, bx) - 36, Math.min(ay, by) - 36, Math.max(ax, bx) + 36, Math.max(ay, by) + 36], col, 1, INK, 4);
-}
 
 // Haunches and body: a calm upright pear.
 shape(ellipse(CX - 168, 856, 104, 116), [CX - 272, 740, CX - 64, 972], ORANGE, 1, INK, 5);
@@ -307,24 +291,24 @@ for (const side of [-1, 1]) {
   shape(arcStroke(ex, 322, 40, 26, Math.PI * 1.15, Math.PI * 1.85, 7), [ex - 50, 286, ex + 50, 336], ORANGE_DARK);
 }
 // Nose and a tiny smug smile.
-shape(polygon([[CX - 24, 442], [CX + 24, 442], [CX, 470]]), [CX - 24, 442, CX + 24, 470], hex("#e56b8c"), 1, INK, 4);
+shape(polygon([[CX - 28, 438], [CX + 28, 438], [CX, 472]]), [CX - 28, 438, CX + 28, 472], hex("#e56b8c"), 1, INK, 4);
 shape(arcStroke(CX - 26, 478, 28, 20, Math.PI * 0.15, Math.PI * 0.85, 6), [CX - 60, 472, CX + 8, 506], INK);
 shape(arcStroke(CX + 26, 478, 28, 20, Math.PI * 0.15, Math.PI * 0.85, 6), [CX - 8, 472, CX + 60, 506], INK);
 
 // THE tell: a glorious milk moustache, plus one droplet on the chin.
 const moustache = union(
-  ellipse(CX - 52, 486, 58, 24, 0.32),
-  ellipse(CX + 52, 486, 58, 24, -0.32),
-  ellipse(CX, 474, 40, 20),
+  ellipse(CX - 56, 502, 62, 25, 0.3),
+  ellipse(CX + 56, 502, 62, 25, -0.3),
+  ellipse(CX, 490, 42, 20),
 );
-shape(moustache, [CX - 118, 446, CX + 118, 520], MILK, 1, MILK_EDGE, 4);
+shape(moustache, [CX - 126, 462, CX + 126, 536], MILK, 1, MILK_EDGE, 4);
 shape(ellipse(CX + 30, 540, 13, 19), [CX + 17, 521, CX + 43, 559], MILK, 1, MILK_EDGE, 3);
 
 // Whiskers, fanned with total composure.
 for (const side of [-1, 1]) {
   for (const [dy, tilt] of [[-16, -26], [4, 0], [24, 26]] as const) {
     shape(
-      capsule(CX + side * 96, 470 + dy, CX + side * 238, 470 + dy + tilt, 4.5),
+      capsule(CX + side * 124, 466 + dy, CX + side * 244, 466 + dy + tilt, 4.5),
       [CX + side * 238 - 150, 470 + dy + tilt - 8, CX + side * 238 + 150, 470 + dy + tilt + 8],
       INK,
       0.8,
@@ -332,9 +316,29 @@ for (const side of [-1, 1]) {
   }
 }
 
+
+// Tail wrapped around the front of the paws, cream tip, stripes.
+const tailPts: [number, number][] = [];
+for (let i = 0; i <= 28; i++) {
+  const a = Math.PI * (1.02 - (i / 28) * 1.04);
+  tailPts.push([CX + 258 * Math.cos(a), 946 - 30 * Math.sin(a)]);
+}
+for (let i = 0; i < tailPts.length - 1; i++) {
+  const [ax, ay] = tailPts[i];
+  const [bx, by] = tailPts[i + 1];
+  const col = i > 24 ? CREAM : i % 7 === 3 ? ORANGE_DARK : ORANGE;
+  shape(capsule(ax, ay, bx, by, 30), [Math.min(ax, bx) - 34, Math.min(ay, by) - 34, Math.max(ax, bx) + 34, Math.max(ay, by) + 34], col, 1, INK, 4);
+}
+
+// THE trail, in the foreground where nobody can miss it: white pawprints
+// march from the puddle, across the rug, and stop at the pristine paws.
+pawprint(408, 952, 1.35, 1.05);
+pawprint(486, 918, 1.15, 1.05);
+pawprint(548, 962, 1.45, 1.1);
+
 // Halo, tilted just slightly — innocence, certified.
-shape(arcStroke(CX, 128, 128, 36, 0, Math.PI * 2, 17), [CX - 150, 74, CX + 150, 182], GOLD_DARK);
-shape(arcStroke(CX, 124, 128, 36, 0, Math.PI * 2, 13), [CX - 150, 70, CX + 150, 178], GOLD);
+shape(arcStroke(CX, 126, 128, 36, 0, Math.PI * 2, 16), [CX - 150, 72, CX + 150, 180], GOLD_DARK);
+shape(arcStroke(CX, 126, 128, 36, 0, Math.PI * 2, 11), [CX - 150, 72, CX + 150, 180], GOLD);
 
 // ---- PNG encoder ---------------------------------------------------------
 const crcTable = new Int32Array(256);
